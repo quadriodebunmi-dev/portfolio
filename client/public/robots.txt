@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin
+Allow: /
+
+# Point this at your deployed API's /sitemap.xml (or proxy /sitemap.xml to it)
+Sitemap: https://example.com/sitemap.xml

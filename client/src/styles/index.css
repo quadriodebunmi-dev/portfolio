@@ -1,0 +1,106 @@
+@import './tokens.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden; /* fallback for older browsers */
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    overflow-x: hidden; /* fallback for older browsers */
+    min-width: 0;
+  }
+  /* clip doesn't create a scroll container, so position: sticky keeps working */
+  @supports (overflow: clip) {
+    html, body { overflow-x: clip; }
+  }
+
+  img, video, svg, canvas, iframe { max-width: 100%; height: auto; }
+  h1, h2, h3, p, a, li { overflow-wrap: anywhere; }
+
+  h1, h2, h3 { @apply font-display text-ink; line-height: 1.12; letter-spacing: -0.015em; font-weight: 500; }
+  h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+  h2 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); }
+  h3 { font-size: 1.375rem; }
+  a { @apply text-primary; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 2px; }
+  ::selection { background: rgba(104, 2, 2, 0.14); }
+}
+
+@layer components {
+  .page { @apply mx-auto w-full max-w-page px-5 sm:px-8; }
+  .section { padding-block: var(--space-16); }
+  @media (min-width: 768px) { .section { padding-block: var(--space-24); } }
+  .prose-measure { max-width: 62ch; }
+  .muted { @apply text-muted; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-[0.95rem] font-medium no-underline; transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast); cursor: pointer; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { @apply border-primary bg-primary text-white; }
+  .btn-primary:hover:not(:disabled) { background: var(--color-primary-dark); border-color: var(--color-primary-dark); }
+  .btn-ghost { @apply border-line bg-white text-ink; }
+  .btn-ghost:hover:not(:disabled) { @apply border-primary text-primary; }
+  .btn-danger { @apply border-red-200 bg-white text-red-800; }
+  .btn-danger:hover:not(:disabled) { @apply bg-red-50; }
+  .btn-sm { @apply px-3 py-1.5 text-sm; }
+
+  .card { @apply rounded-md border border-line bg-white; min-width: 0; box-shadow: var(--shadow-soft); transition: box-shadow var(--t-base), border-color var(--t-base); }
+  a.card:hover, .card-hover:hover { box-shadow: var(--shadow-lift); border-color: #cfcbd6; }
+
+  .field { @apply mb-4 block; }
+  .field > span.label { @apply mb-1.5 block text-sm font-medium text-ink; }
+  .input { @apply w-full rounded-sm border border-line bg-white px-3 py-2.5 text-[0.98rem] text-ink; max-width: 100%; transition: border-color var(--t-fast), box-shadow var(--t-fast); }
+  .input:focus { @apply border-primary outline-none; box-shadow: 0 0 0 3px rgba(104, 2, 2, 0.12); }
+  .input[aria-invalid='true'] { border-color: var(--color-danger); }
+  .field-error { @apply mt-1 text-sm; color: var(--color-danger); }
+  .help { @apply mt-1 text-sm text-muted; }
+
+  .badge { @apply inline-block rounded-sm bg-surface px-2 py-0.5 text-xs font-medium text-ink; }
+  .badge-ok { background: #e6f2ea; color: var(--color-ok); }
+  .badge-warn { background: #fdf1dc; color: #8a5a00; }
+  .badge-bad { background: #f8e4e4; color: var(--color-danger); }
+
+  .alert { @apply rounded-sm border px-4 py-3 text-[0.95rem]; }
+  .alert-error { background: #fbeeee; border-color: #efc9c9; color: var(--color-danger); }
+  .alert-ok { background: #edf6f0; border-color: #c8e0d1; color: var(--color-ok); }
+  .alert-info { @apply bg-surface border-line text-ink; }
+
+  .nav-link { @apply relative px-1 py-1 text-[0.95rem] font-medium text-ink no-underline; transition: color var(--t-fast); }
+  .nav-link:hover { @apply text-primary; }
+  .nav-link[aria-current='page'] { @apply text-primary; }
+  .nav-link[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 1.5px; background: var(--color-primary); }
+
+  .table { @apply w-full border-collapse text-left text-sm; }
+  .table th { @apply border-b border-line px-3 py-2.5 font-medium text-muted; }
+  .table td { @apply border-b border-line px-3 py-3 align-top; }
+
+  /* Wrap wide tables in this so they scroll inside themselves instead of the page */
+  .table-wrap { max-width: 100%; overflow-x: auto; }
+}
+
+/* Tools marquee: two identical groups; the track slides by exactly one group so the loop is seamless. */
+.marquee {
+  overflow: hidden;
+  max-width: 100%;
+  min-width: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track { display: flex; width: max-content; animation: marquee var(--marquee-duration, 40s) linear infinite; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+.marquee-group { display: flex; flex-shrink: 0; align-items: center; gap: 3.5rem; padding-right: 3.5rem; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  .marquee { mask-image: none; overflow-x: auto; }
+  .marquee-track { animation: none; transform: none; }
+  .marquee-group[aria-hidden='true'] { display: none; }
+}
+
+.rich { white-space: pre-line; }
