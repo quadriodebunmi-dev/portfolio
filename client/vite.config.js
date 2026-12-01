@@ -7,9 +7,9 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:5000',
-      '/files': 'http://localhost:5000',
-      '/sitemap.xml': 'http://localhost:5000',
+      '/api': 'https://finessedeveloper.vercel.app',
+      '/files': 'https://finessedeveloper.vercel.app',
+      '/sitemap.xml': 'https://finessedeveloper.vercel.app',
     },
   },
 });
