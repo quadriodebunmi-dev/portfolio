@@ -9,7 +9,9 @@ export const SESSION_COOKIE = 'admin_session';
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export const requireAdmin = asyncHandler(async (req, _res, next) => {
-  const token = req.cookies?.[SESSION_COOKIE];
+  const header = req.get('authorization') || '';
+  const bearer = header.startsWith('Bearer ') ? header.slice(7) : null;
+  const token = bearer || req.cookies?.[SESSION_COOKIE];
   if (!token) throw new AppError(401, 'Please sign in');
   let payload;
   try {
@@ -20,7 +22,8 @@ export const requireAdmin = asyncHandler(async (req, _res, next) => {
   const admin = await Admin.findById(payload.sub);
   if (!admin || !admin.isActive) throw new AppError(401, 'Please sign in');
   // CSRF: the token is bound to the session JWT and must be echoed in a header on state-changing requests.
-  if (!SAFE_METHODS.has(req.method) && !safeEqual(req.get('x-csrf-token') || '', payload.csrf || '')) {
+  // Bearer-token requests are not sent automatically by the browser, so the CSRF check only applies to cookie sessions.
+  if (!bearer && !SAFE_METHODS.has(req.method) && !safeEqual(req.get('x-csrf-token') || '', payload.csrf || '')) {
     throw new AppError(403, 'Security check failed. Refresh the page and try again.');
   }
   req.admin = admin;
