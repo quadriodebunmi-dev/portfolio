@@ -25,7 +25,7 @@ function startSession(res, admin) {
   const csrf = randomToken(24);
   const token = jwt.sign({ sub: String(admin._id), csrf }, env.jwtSecret, { algorithm: 'HS256', expiresIn: `${SESSION_HOURS}h` });
   res.cookie(SESSION_COOKIE, token, cookieOptions());
-  return csrf;
+  return { csrf, token };
 }
 
 export const login = asyncHandler(async (req, res) => {
@@ -42,10 +42,10 @@ export const login = asyncHandler(async (req, res) => {
     throw new AppError(401, 'Incorrect email or password');
   }
   await Admin.updateOne({ _id: admin._id }, { $set: { failedLogins: 0, lastLoginAt: new Date() }, $unset: { lockUntil: '' } });
-  const csrfToken = startSession(res, admin);
+  const { csrf, token } = startSession(res, admin);
   req.admin = admin;
   await audit(req, 'login', 'auth', admin._id);
-  res.json({ admin: { id: admin._id, email: admin.email, role: admin.role }, csrfToken });
+  res.json({ admin: { id: admin._id, email: admin.email, role: admin.role }, csrfToken: csrf, token });
 });
 
 export const logout = asyncHandler(async (req, res) => {
