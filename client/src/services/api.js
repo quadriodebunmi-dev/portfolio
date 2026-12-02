@@ -1,5 +1,22 @@
 const BASE = `${import.meta.env.VITE_API_BASE_URL || ''}/api/v1`;
 
+const TOKEN_KEY = 'admin_token';
+export const setAuthToken = (t) => {
+  try {
+    if (t) localStorage.setItem(TOKEN_KEY, t);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+};
+const getAuthToken = () => {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+};
+
 let csrfToken = null;
 export const setCsrfToken = (t) => {
   csrfToken = t;
@@ -22,6 +39,8 @@ async function request(path, { method = 'GET', body, form } = {}) {
     payload = JSON.stringify(body);
   }
   if (method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken;
+  const authToken = getAuthToken();
+  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
 
   let res;
   try {
