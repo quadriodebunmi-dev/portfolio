@@ -32,35 +32,36 @@ export default function ProfileHero({ profile }) {
           </ul>
         )}
       </div>
-   <div className="relative mx-auto aspect-square w-full max-w-xs lg:max-w-sm">
-  {/* offset outline square behind */}
-  <div
-    className="absolute inset-0 translate-x-3 translate-y-3 rotate-12 rounded-[2.5rem] border-primary"
-    aria-hidden="true"
-  />
 
-  {/* main rotated rounded square */}
-  <div className="relative h-full w-full rotate-[40deg] overflow-hidden rounded-[2.5rem] bg-surface">
-    {profile.profileImage ? (
-      <img
-        src={profile.profileImage}
-        alt={`Portrait of ${profile.name}`}
-        width="440"
-        height="440"
-        fetchpriority="high"
-        className="h-full w-full -rotate-1  object-cover"
-      />
-    ) : (
-      <div
-        className="flex h-full w-full -rotate-12 items-center justify-center font-display text-8xl text-primary/70"
-        role="img"
-        aria-label="Portrait placeholder"
-      >
-        {initials(profile.name)}
+      <div className="relative mx-auto aspect-square w-full max-w-[160px] sm:max-w-[220px] md:max-w-xs lg:max-w-sm">
+        {/* offset outline circle behind */}
+        <div
+          className="absolute inset-0 translate-x-2 translate-y-2 rounded-full border-primary md:translate-x-3 md:translate-y-3"
+          aria-hidden="true"
+        />
+
+        {/* main round image */}
+        <div className="relative h-full w-full overflow-hidden rounded-full bg-surface ">
+          {profile.profileImage ? (
+            <img
+              src={profile.profileImage}
+              alt={`Portrait of ${profile.name}`}
+              width="440"
+              height="440"
+              fetchpriority="high"
+             className="h-full w-full rotate-[38deg] translate-x-4 scale-[1.25] object-cover transition duration-300 md:scale-[1.25] md:translate-x-6"
+            />
+          ) : (
+            <div
+              className="flex h-full w-full items-center justify-center font-display text-6xl text-primary/70 md:text-8xl"
+              role="img"
+              aria-label="Portrait placeholder"
+            >
+              {initials(profile.name)}
+            </div>
+          )}
+        </div>
       </div>
-    )}
-  </div>
-</div>
     </section>
   );
 }

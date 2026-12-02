@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getIn, koboToNaira, nairaToKobo } from '../../utils/format.js';
 import ImageUploader from './ImageUploader.jsx';
 import FileUploader from './FileUploader.jsx';
@@ -14,6 +14,44 @@ function PriceInput({ value, onChange, id, invalid, ...rest }) {
     <input id={id} className="input" inputMode="decimal" value={text} aria-invalid={invalid} placeholder="0.00" {...rest}
       onChange={(e) => { setText(e.target.value); onChange(e.target.value === '' ? null : nairaToKobo(e.target.value)); }} />
   );
+}
+
+const parseTags = (s) => s.split(',').map((t) => t.trim()).filter(Boolean);
+const parseLines = (s) => s.split('\n').map((t) => t.trim()).filter(Boolean);
+
+/**
+ * Shared logic for list-like text fields (comma-separated tags, one-per-line).
+ * Keeps raw text locally, never overwrites it while the field is focused,
+ * and normalizes the text on blur.
+ */
+function useListText(value, join, parse, onChange) {
+  const arr = Array.isArray(value) ? value : [];
+  const [text, setText] = useState(arr.join(join));
+  const focused = useRef(false);
+
+  useEffect(() => {
+    if (!focused.current) setText(arr.join(join));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(arr)]);
+
+  return {
+    text,
+    onFocus: () => { focused.current = true; },
+    onBlur: () => { focused.current = false; setText(arr.join(join)); },
+    onChange: (e) => { setText(e.target.value); onChange(parse(e.target.value)); },
+  };
+}
+
+/** Comma-separated input. Commas and spaces survive while typing. */
+function TagsInput({ value, onChange, ...rest }) {
+  const { text, ...handlers } = useListText(value, ', ', parseTags, onChange);
+  return <input {...rest} className="input" value={text} {...handlers} />;
+}
+
+/** One-item-per-line textarea. New lines survive while typing. */
+function LinesInput({ value, onChange, rows = 5, ...rest }) {
+  const { text, ...handlers } = useListText(value, '\n', parseLines, onChange);
+  return <textarea {...rest} className="input" rows={rows} value={text} {...handlers} />;
 }
 
 function Repeater({ field, value = [], onChange }) {
@@ -83,10 +121,10 @@ export default function FormFields({ fields, form, setField, setMany, errors = {
         control = <input {...common} className="input" type="date" value={value ? String(value).slice(0, 10) : ''} onChange={(e) => setField(f.name, e.target.value || null)} />;
         break;
       case 'tags':
-        control = <input {...common} className="input" value={(value || []).join(', ')} onChange={(e) => setField(f.name, e.target.value.split(',').map((s) => s.trim()).filter(Boolean))} />;
+        control = <TagsInput {...common} value={value} onChange={(v) => setField(f.name, v)} />;
         break;
       case 'lines':
-        control = <textarea {...common} className="input" rows={f.rows || 5} value={(value || []).join('\n')} onChange={(e) => setField(f.name, e.target.value.split('\n').map((s) => s.trim()).filter(Boolean))} />;
+        control = <LinesInput {...common} rows={f.rows || 5} value={value} onChange={(v) => setField(f.name, v)} />;
         break;
       case 'image':
         control = <ImageUploader value={value} onChange={(v) => setField(f.name, v)} label={f.label} />;
