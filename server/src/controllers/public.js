@@ -21,7 +21,20 @@ export const getProfile = asyncHandler(async (_req, res) => {
   const settings = await getSettings();
   const hasResume = Boolean(p.resumeFile?.storageKey) && settings.hireMe.resumeVisible;
   delete p.resumeFile;
-  res.json({ profile: { ...p, hasResume } });
+  // Home page numbers: use the value set in the admin if there is one, otherwise count automatically.
+  const [projectCount, reviewCount, clientNames] = await Promise.all([
+    Project.countDocuments({ status: 'published' }),
+    Testimonial.countDocuments({ status: 'approved' }),
+    Testimonial.distinct('name', { status: 'approved' }),
+  ]);
+  const manual = p.stats || {};
+  const pick = (value, auto) => (Number.isInteger(value) ? value : auto);
+  const stats = {
+    projects: pick(manual.projects, projectCount),
+    clients: pick(manual.clients, clientNames.length),
+    reviews: pick(manual.reviews, reviewCount),
+  };
+  res.json({ profile: { ...p, stats, hasResume } });
 });
 
 export const getSiteSettings = asyncHandler(async (_req, res) => {

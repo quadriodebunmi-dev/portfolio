@@ -8,6 +8,7 @@ const productSchema = new mongoose.Schema(
     slug: { type: String, required: true },
     description: { type: String, default: '' },
     coverImage: { type: String, default: '' },
+    images: { type: [String], default: [] }, // extra gallery images (slideshow)
     price: { type: Number, required: true, min: 0 },
     discountPrice: { type: Number, min: 0 },
     currency: { type: String, default: 'NGN' },

@@ -11,6 +11,12 @@ const profileSchema = new mongoose.Schema(
     resumeFile: { storageKey: String, fileName: String, fileSize: Number },
     socialLinks: [{ _id: false, label: String, url: String }],
     contactEmail: { type: String, default: '' },
+    // Optional manual overrides for the home page numbers. null = calculate automatically.
+    stats: {
+      projects: { type: Number, default: null },
+      clients: { type: Number, default: null },
+      reviews: { type: Number, default: null },
+    },
   },
   { timestamps: true },
 );

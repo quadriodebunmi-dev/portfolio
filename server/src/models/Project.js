@@ -7,6 +7,7 @@ const projectSchema = new mongoose.Schema(
     description: { type: String, default: '' },
     details: { type: String, default: '' },
     coverImage: { type: String, default: '' },
+    images: { type: [String], default: [] }, // extra gallery images (slideshow)
     technologies: [String],
     liveUrl: { type: String, default: '' },
     sourceUrl: { type: String, default: '' },

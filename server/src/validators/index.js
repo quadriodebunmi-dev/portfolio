@@ -6,6 +6,9 @@ const optionalUrl = z.union([z.literal(''), z.string().trim().max(500).refine((v
 const email = z.string().trim().toLowerCase().email('Enter a valid email address').max(200);
 const kobo = z.number().int('Amount must be a whole number of kobo').min(0);
 const tags = z.array(trimmed(60)).max(40);
+const imageUrl = z.string().trim().min(1).max(500).refine((v) => /^https?:\/\//i.test(v) || v.startsWith('/'), 'Enter a full URL starting with http(s)://');
+const imageList = z.array(imageUrl).max(20);
+const statNumber = z.union([z.number().int().min(0).max(10000000), z.null()]).optional();
 const optionalDate = z.union([z.coerce.date(), z.literal(''), z.null()]).optional().transform((v) => (v === '' || v === null ? undefined : v));
 
 export const loginSchema = z.object({ email, password: z.string().min(1).max(200) });
@@ -26,6 +29,7 @@ export const projectSchema = z.object({
   description: trimmed(1000).optional(),
   details: trimmed(20000).optional(),
   coverImage: optionalUrl,
+  images: imageList.optional(),
   technologies: tags.optional(),
   liveUrl: optionalUrl,
   sourceUrl: optionalUrl,
@@ -53,6 +57,7 @@ const productBase = {
   slug: trimmed(100).optional(),
   description: trimmed(20000).optional(),
   coverImage: optionalUrl,
+  images: imageList.optional(),
   price: kobo.min(env.minChargeKobo, `Price must be at least ${env.minChargeKobo / 100} NGN`),
   discountPrice: z.union([kobo, z.null()]).optional(),
   category: trimmed(80).optional(),
@@ -82,6 +87,7 @@ export const profileSchema = z.object({
   profileImage: optionalUrl,
   contactEmail: z.union([z.literal(''), email]),
   socialLinks: z.array(z.object({ label: trimmed(40).min(1), url: z.string().trim().url().max(300) })).max(15),
+  stats: z.object({ projects: statNumber, clients: statNumber, reviews: statNumber }).optional(),
 });
 
 const textItem = z.object({ title: trimmed(120).min(1), description: trimmed(1000) });
