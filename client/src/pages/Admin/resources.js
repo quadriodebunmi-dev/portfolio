@@ -6,6 +6,7 @@ const productFields = (isCode) => [
   { name: 'slug', label: 'URL slug', help: 'Leave blank to generate from the title.' },
   { name: 'description', label: 'Description', type: 'textarea', rows: 8 },
   { name: 'coverImage', label: 'Cover image', type: 'image' },
+  { name: 'images', label: 'More images (slideshow)', type: 'images', help: 'Optional. Shown after the cover image as a slideshow.' },
   { name: 'price', label: 'Price (NGN)', type: 'price', required: true },
   { name: 'discountPrice', label: 'Discounted price (NGN)', type: 'price', help: 'Optional. Must be lower than the price.' },
   { name: 'fileStorageKey', label: isCode ? 'Source ZIP' : 'E-book file (PDF, EPUB or ZIP)', type: 'productFile', help: 'Stored privately. Buyers receive a time-limited link by email after payment.' },
@@ -25,7 +26,7 @@ const productFields = (isCode) => [
   { name: 'status', label: 'Status', type: 'select', options: statusOpts('draft', 'published', 'archived'), help: 'A file must be uploaded before publishing.' },
 ];
 
-const productDefaults = { title: '', slug: '', description: '', coverImage: '', price: null, discountPrice: null, category: '', previewUrl: '', demoUrl: '', technologies: [], features: [], prerequisites: '', version: '', licenseTerms: '', seoTitle: '', seoDescription: '', fileStorageKey: '', fileName: '', fileSize: 0, status: 'draft' };
+const productDefaults = { title: '', slug: '', description: '', coverImage: '', images: [], price: null, discountPrice: null, category: '', previewUrl: '', demoUrl: '', technologies: [], features: [], prerequisites: '', version: '', licenseTerms: '', seoTitle: '', seoDescription: '', fileStorageKey: '', fileName: '', fileSize: 0, status: 'draft' };
 
 export const resources = {
   tools: {
@@ -44,13 +45,14 @@ export const resources = {
     path: 'projects', title: 'Projects', singular: 'project', reorder: true,
     columns: [{ key: 'coverImage', label: '', type: 'image' }, { key: 'title', label: 'Title' }, { key: 'isFeatured', label: 'Featured', type: 'bool' }, { key: 'status', label: 'Status', type: 'status' }],
     toggle: { key: 'status', on: 'published', off: 'draft', label: ['Publish', 'Unpublish'] },
-    defaults: { title: '', slug: '', description: '', details: '', coverImage: '', technologies: [], liveUrl: '', sourceUrl: '', category: '', completedAt: null, isFeatured: false, status: 'draft' },
+    defaults: { title: '', slug: '', description: '', details: '', coverImage: '', images: [], technologies: [], liveUrl: '', sourceUrl: '', category: '', completedAt: null, isFeatured: false, status: 'draft' },
     fields: [
       { name: 'title', label: 'Project name', required: true },
       { name: 'slug', label: 'URL slug', help: 'Leave blank to generate from the title.' },
       { name: 'description', label: 'Short description', type: 'textarea', rows: 3 },
       { name: 'details', label: 'Full description', type: 'textarea', rows: 8, help: 'Shown on the project page.' },
       { name: 'coverImage', label: 'Cover image', type: 'image' },
+      { name: 'images', label: 'More images (slideshow)', type: 'images', help: 'Optional. Shown after the cover image as a slideshow.' },
       { name: 'technologies', label: 'Technologies used', type: 'tags', help: 'Comma-separated.' },
       { name: 'liveUrl', label: 'Live demo URL', type: 'url' },
       { name: 'sourceUrl', label: 'Source code URL', type: 'url' },

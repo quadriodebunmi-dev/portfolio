@@ -1,15 +1,20 @@
 import { Link } from 'react-router-dom';
+import ImageSlider, { galleryImages } from './ImageSlider.jsx';
 
 export default function ProjectCard({ project }) {
   return (
     <article className="card card-hover flex h-full flex-col overflow-hidden">
-      {project.coverImage ? (
-        <img src={project.coverImage} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover" />
-      ) : (
-        <div className="flex aspect-[16/10] items-center justify-center bg-surface font-display text-4xl text-primary/70" aria-hidden="true">
-          {project.title.slice(0, 1)}
-        </div>
-      )}
+      <ImageSlider
+        images={galleryImages(project)}
+        alt={project.title}
+        autoPlay
+        ratio="aspect-[16/10]"
+        fallback={
+          <div className="flex aspect-[16/10] items-center justify-center bg-surface font-display text-4xl text-primary/70 object-cover" aria-hidden="true">
+            {project.title.slice(0, 1)}
+          </div>
+        }
+      />
       <div className="flex flex-1 flex-col p-5">
         <h3>
           <Link to={`/projects/${project.slug}`} className="text-ink no-underline hover:text-primary">

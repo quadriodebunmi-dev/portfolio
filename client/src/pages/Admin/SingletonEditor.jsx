@@ -64,6 +64,9 @@ export const profileFields = [
   { name: 'bio', label: 'Full bio', type: 'textarea', rows: 8 },
   { name: 'profileImage', label: 'Profile image', type: 'image' },
   { name: 'contactEmail', label: 'Public contact email', type: 'email' },
+  { name: 'stats.projects', label: 'Projects number (home page)', type: 'number', help: 'Leave blank to count published projects automatically.' },
+  { name: 'stats.clients', label: 'Happy clients number (home page)', type: 'number', help: 'Leave blank to count approved testimonial authors automatically.' },
+  { name: 'stats.reviews', label: 'Reviews number (home page)', type: 'number', help: 'Leave blank to count approved testimonials automatically.' },
   { name: 'socialLinks', label: 'Social links', type: 'repeater', addLabel: 'Add link', fields: [{ name: 'label', label: 'Label (e.g. GitHub)' }, { name: 'url', label: 'URL', placeholder: 'https://' }] },
 ];
 

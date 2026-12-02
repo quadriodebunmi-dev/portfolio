@@ -3,12 +3,13 @@ import { useSite } from '../context/SiteContext.jsx';
 import { useFetch } from '../hooks/useFetch.js';
 import { useSeo } from '../hooks/useSeo.js';
 import Products from './Products.jsx';
-import ProductDetail from './ProductDetail.jsx';
+import OrbitStack from './orbitstack.jsx';
 import Support from './Support.jsx';
 import HireMe from './HireMe.jsx';
 import Contact from './Contact.jsx';
 import ProfileHero from '../components/ProfileHero.jsx';
 import ToolsMarquee from '../components/ToolsMarquee.jsx';
+import StatsBar from '../components/StatsBar.jsx';
 import ProjectCard from '../components/ProjectCard.jsx';
 import { LoadingState, ErrorState } from '../components/States.jsx';
 
@@ -23,6 +24,7 @@ export default function Home() {
     <>
       <ProfileHero profile={profile} />
       <ToolsMarquee />
+      <OrbitStack />
       {featured.length > 0 && (
         <section className="section">
           <div className="page">
@@ -37,9 +39,12 @@ export default function Home() {
         </section>
       )}
 
+      <StatsBar stats={profile.stats} />
+
         <Products kind="ebooks" />
         <Products kind="source-codes" />
         <Support />
+        
         <Contact />
       <section className="bg-surface">
         <div className="page flex flex-col items-start justify-between gap-6 py-14 md:flex-row md:items-center">

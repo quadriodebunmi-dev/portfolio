@@ -4,6 +4,7 @@ import { useSeo } from '../hooks/useSeo.js';
 import { ErrorState, LoadingState } from '../components/States.jsx';
 import { formatDate } from '../utils/format.js';
 import NotFound from './NotFound.jsx';
+import ImageSlider, { galleryImages } from '../components/ImageSlider.jsx';
 
 export default function ProjectDetail() {
   const { slug } = useParams();
@@ -22,7 +23,9 @@ export default function ProjectDetail() {
         {p.category && <div><dt className="text-muted">Category</dt><dd>{p.category}</dd></div>}
         {p.completedAt && <div><dt className="text-muted">Completed</dt><dd>{formatDate(p.completedAt, { year: 'numeric', month: 'long' })}</dd></div>}
       </dl>
-      {p.coverImage && <img src={p.coverImage} alt="" className="mt-10 w-full rounded-md border border-line" />}
+      {galleryImages(p).length > 0 && (
+        <ImageSlider images={galleryImages(p)} alt={p.title} ratio="aspect-[16/9]" fit="object-contain" thumbs autoPlay className="mt-10 overflow-hidden rounded-md" />
+      )}
       {p.details && <div className="rich prose-measure mt-10 text-lg">{p.details}</div>}
       {p.technologies?.length > 0 && (
         <ul className="mt-8 flex flex-wrap gap-2" aria-label="Technologies used">{p.technologies.map((t) => <li key={t} className="badge">{t}</li>)}</ul>

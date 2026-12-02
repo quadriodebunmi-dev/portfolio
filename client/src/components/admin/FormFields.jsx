@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getIn, koboToNaira, nairaToKobo } from '../../utils/format.js';
 import ImageUploader from './ImageUploader.jsx';
+import GalleryUploader from './GalleryUploader.jsx';
 import FileUploader from './FileUploader.jsx';
 
 /** Naira text input that stores whole kobo. Keeps its own text so typing "12.05" is never rewritten mid-keystroke. */
@@ -129,6 +130,9 @@ export default function FormFields({ fields, form, setField, setMany, errors = {
       case 'image':
         control = <ImageUploader value={value} onChange={(v) => setField(f.name, v)} label={f.label} />;
         break;
+      case 'images':
+        control = <GalleryUploader value={value} onChange={(v) => setField(f.name, v)} label={f.label} />;
+        break;
       case 'repeater':
         control = <Repeater field={f} value={value} onChange={(v) => setField(f.name, v)} />;
         break;
@@ -141,7 +145,7 @@ export default function FormFields({ fields, form, setField, setMany, errors = {
       default:
         control = <input {...common} className="input" type={f.type || 'text'} value={value ?? ''} placeholder={f.placeholder} onChange={(e) => setField(f.name, e.target.value)} />;
     }
-    const isGroup = ['image', 'repeater', 'productFile', 'priceList', 'checkbox'].includes(f.type);
+    const isGroup = ['image', 'images', 'repeater', 'productFile', 'priceList', 'checkbox'].includes(f.type);
     const Wrapper = isGroup ? 'div' : 'label';
     return (
       <Wrapper key={f.name} className="field" {...(isGroup ? {} : { htmlFor: id })}>

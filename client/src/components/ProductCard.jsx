@@ -1,14 +1,17 @@
 import { Link } from 'react-router-dom';
 import PriceDisplay from './PriceDisplay.jsx';
+import ImageSlider, { galleryImages } from './ImageSlider.jsx';
 
 export default function ProductCard({ product, basePath }) {
   return (
     <article className="card card-hover flex h-full flex-col overflow-hidden">
-      {product.coverImage ? (
-        <img src={product.coverImage} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
-      ) : (
-        <div className="flex aspect-[4/3] items-center justify-center bg-surface px-6 text-center font-display text-2xl text-primary/80" aria-hidden="true">{product.title}</div>
-      )}
+      <ImageSlider
+        images={galleryImages(product)}
+        alt={product.title}
+          autoPlay
+        ratio="aspect-[4/3]"
+        fallback={<div className="flex aspect-[4/3] items-center justify-center bg-surface px-6 text-center font-display text-2xl text-primary/80" aria-hidden="true">{product.title}</div>}
+      />
       <div className="flex flex-1 flex-col p-5">
         <h3>
           <Link to={`${basePath}/${product.slug}`} className="text-ink no-underline hover:text-primary">{product.title}</Link>
