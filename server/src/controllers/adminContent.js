@@ -8,6 +8,7 @@ import { audit, AuditLog } from '../models/AuditLog.js';
 import { Order } from '../models/Order.js';
 import { Support } from '../models/Support.js';
 import { Project } from '../models/Project.js';
+import { Certificate } from '../models/Certificate.js';
 import { DigitalProduct } from '../models/DigitalProduct.js';
 import { ContactMessage } from '../models/ContactMessage.js';
 import { getSettings } from '../models/SiteSettings.js';
@@ -112,8 +113,9 @@ export async function productBeforeDelete(product) {
 
 /* ---------- Dashboard, orders, support ---------- */
 export const dashboard = asyncHandler(async (_req, res) => {
-  const [projects, ebooks, sourceCodes, sales, support, unread, recentOrders, recentSupport] = await Promise.all([
+  const [projects, certificates, ebooks, sourceCodes, sales, support, unread, recentOrders, recentSupport] = await Promise.all([
     Project.countDocuments(),
+    Certificate.countDocuments(),
     DigitalProduct.countDocuments({ type: 'ebook', status: 'published' }),
     DigitalProduct.countDocuments({ type: 'source_code', status: 'published' }),
     Order.aggregate([{ $match: { paymentStatus: 'success' } }, { $group: { _id: null, count: { $sum: 1 }, total: { $sum: '$amount' } } }]),
@@ -125,6 +127,7 @@ export const dashboard = asyncHandler(async (_req, res) => {
   res.json({
     totals: {
       projects,
+      certificates,
       publishedEbooks: ebooks,
       publishedSourceCodes: sourceCodes,
       successfulSales: sales[0]?.count || 0,

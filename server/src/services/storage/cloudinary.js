@@ -2,20 +2,24 @@ import { v2 as cloudinary } from 'cloudinary';
 import { env } from '../../config/env.js';
 
 const IMAGE_EXT = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp']);
+const VIDEO_EXT = new Set(['mp4', 'webm', 'mov']);
 
 /**
- * Maps a storage key (e.g. "public/images/<uuid>.jpg" or "private/products/<uuid>.zip")
- * to Cloudinary's identifiers. Images keep their extension as a delivery format and drop it
- * from the public ID; other files are stored as "raw" with the full key as the public ID.
+ * Maps a storage key (e.g. "public/images/<uuid>.jpg", "public/media/<uuid>.mp4" or
+ * "private/products/<uuid>.zip") to Cloudinary's identifiers. Images and videos keep their
+ * extension as a delivery format and drop it from the public ID; other files are stored as
+ * "raw" with the full key as the public ID.
  */
 export function keyToAsset(key) {
   const dot = key.lastIndexOf('.');
   const ext = dot > key.lastIndexOf('/') ? key.slice(dot + 1).toLowerCase() : '';
   const isImage = IMAGE_EXT.has(ext);
+  const isVideo = VIDEO_EXT.has(ext);
+  const hasFormat = isImage || isVideo;
   return {
-    publicId: isImage ? key.slice(0, dot) : key,
-    resourceType: isImage ? 'image' : 'raw',
-    format: isImage ? ext : undefined,
+    publicId: hasFormat ? key.slice(0, dot) : key,
+    resourceType: isImage ? 'image' : isVideo ? 'video' : 'raw',
+    format: hasFormat ? ext : undefined,
     // Public objects are served from the CDN; everything else is "authenticated" and needs a signed URL.
     type: key.startsWith('public/') ? 'upload' : 'authenticated',
   };

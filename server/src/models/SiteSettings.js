@@ -1,5 +1,12 @@
 import mongoose from 'mongoose';
 
+// Number of columns a card grid shows on phones, tablets and desktops.
+const cols = (mobile, tablet, desktop) => ({
+  mobile: { type: Number, default: mobile, min: 1, max: 2 },
+  tablet: { type: Number, default: tablet, min: 1, max: 3 },
+  desktop: { type: Number, default: desktop, min: 1, max: 4 },
+});
+
 const settingsSchema = new mongoose.Schema(
   {
     key: { type: String, default: 'main', unique: true },
@@ -13,6 +20,13 @@ const settingsSchema = new mongoose.Schema(
       navLinks: [{ _id: false, label: String, path: String }],
       footerLinks: [{ _id: false, label: String, url: String }],
       banner: { enabled: { type: Boolean, default: false }, text: { type: String, default: '' }, link: { type: String, default: '' } },
+    },
+    layout: {
+      projects: cols(1, 2, 3),
+      ebooks: cols(1, 2, 3),
+      sourceCodes: cols(1, 2, 3),
+      certificates: cols(1, 2, 3),
+      testimonials: cols(1, 2, 2),
     },
     support: {
       enabled: { type: Boolean, default: true },

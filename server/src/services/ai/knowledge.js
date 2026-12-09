@@ -2,6 +2,7 @@ import { Profile } from '../../models/Profile.js';
 import { Project } from '../../models/Project.js';
 import { Tool } from '../../models/Tool.js';
 import { Testimonial } from '../../models/Testimonial.js';
+import { Certificate } from '../../models/Certificate.js';
 import { DigitalProduct, effectivePrice } from '../../models/DigitalProduct.js';
 import { getSettings } from '../../models/SiteSettings.js';
 import { env } from '../../config/env.js';
@@ -41,13 +42,14 @@ function productLine(p, path) {
  * messages are never read here.
  */
 async function build() {
-  const [profile, settings, tools, projects, products, testimonials] = await Promise.all([
+  const [profile, settings, tools, projects, products, testimonials, certificates] = await Promise.all([
     Profile.findOne({ key: 'main' }).lean(),
     getSettings().then((s) => s.toObject()),
     Tool.find({ isActive: true }).sort({ sortOrder: 1 }).select('name').lean(),
     Project.find({ status: 'published' }).select('-details').sort({ sortOrder: 1, createdAt: -1 }).limit(40).lean(),
     DigitalProduct.find({ status: 'published' }).sort({ sortOrder: 1, createdAt: -1 }).limit(60).lean(),
     Testimonial.find({ status: 'approved' }).sort({ sortOrder: 1, createdAt: -1 }).limit(8).lean(),
+    Certificate.find({ status: 'published' }).sort({ sortOrder: 1, issueDate: -1 }).limit(30).lean(),
   ]);
 
   const site = env.clientUrls[0] || '';
@@ -95,6 +97,15 @@ async function build() {
         .filter(Boolean)
         .join('\n'),
     );
+  }
+
+  if (certificates.length) {
+    out.push('\n## Certificates');
+    for (const c of certificates) {
+      const by = [c.issuer && `issued by ${c.issuer}`, c.issueDate && new Date(c.issueDate).getUTCFullYear()].filter(Boolean).join(', ');
+      out.push(`- ${c.title}${by ? ` (${by})` : ''}${c.credentialUrl ? ` - verify: ${c.credentialUrl}` : ''}`);
+    }
+    out.push(`All certificates: ${site}/certificates`);
   }
 
   const ebooks = products.filter((p) => p.type === 'ebook');

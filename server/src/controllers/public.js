@@ -4,6 +4,7 @@ import { Profile } from '../models/Profile.js';
 import { Tool } from '../models/Tool.js';
 import { Project } from '../models/Project.js';
 import { Testimonial } from '../models/Testimonial.js';
+import { Certificate } from '../models/Certificate.js';
 import { DigitalProduct, effectivePrice } from '../models/DigitalProduct.js';
 import { ContactMessage } from '../models/ContactMessage.js';
 import { getSettings } from '../models/SiteSettings.js';
@@ -57,6 +58,12 @@ export const getProject = asyncHandler(async (req, res) => {
   const item = await Project.findOne({ slug: String(req.params.slug), status: 'published' });
   if (!item) throw new AppError(404, 'Project not found');
   res.json({ item });
+});
+
+export const listCertificates = asyncHandler(async (req, res) => {
+  const filter = { status: 'published' };
+  if (req.query.featured === 'true') filter.isFeatured = true;
+  res.json({ items: await Certificate.find(filter).sort({ sortOrder: 1, issueDate: -1, createdAt: -1 }) });
 });
 
 export const listTestimonials = asyncHandler(async (_req, res) => {

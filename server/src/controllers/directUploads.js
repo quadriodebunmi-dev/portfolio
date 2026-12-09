@@ -23,8 +23,15 @@ const mkPurpose = (folder, exts, maxBytes) => ({
   keyRe: new RegExp(`^${folder}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(${exts.map((e) => e.slice(1)).join('|')})$`),
 });
 
+const IMAGE_EXTS = ['.jpg', '.jpeg', '.png', '.gif', '.webp'];
+const VIDEO_EXTS = ['.mp4', '.webm', '.mov'];
+const isVideoExt = (ext) => VIDEO_EXTS.includes(ext);
+
+// maxBytes takes the file extension so one purpose can allow different limits for images and videos.
 const PURPOSES = {
-  image: mkPurpose('public/images', ['.jpg', '.jpeg', '.png', '.gif', '.webp'], () => env.storage.maxImageBytes),
+  image: mkPurpose('public/images', IMAGE_EXTS, () => env.storage.maxImageBytes),
+  // Images or videos: used by every field where a picture can be uploaded (covers, galleries, avatars...).
+  media: mkPurpose('public/media', [...IMAGE_EXTS, ...VIDEO_EXTS], (ext) => (isVideoExt(ext) ? env.storage.maxVideoBytes : env.storage.maxImageBytes)),
   'product-file': mkPurpose('private/products', ['.pdf', '.epub', '.zip'], () => env.storage.maxFileBytes),
   resume: mkPurpose('private/resume', ['.pdf'], () => env.storage.maxFileBytes),
 };
@@ -37,7 +44,7 @@ export const uploadSignature = asyncHandler(async (req, res) => {
   const ext = path.extname(String(req.body?.fileName || '')).toLowerCase();
   if (!p.exts.includes(ext)) throw new AppError(400, 'That file type is not allowed');
   const size = Number(req.body?.fileSize);
-  if (Number.isFinite(size) && size > p.maxBytes()) throw new AppError(400, `File is too large (max ${Math.floor(p.maxBytes() / 1048576)} MB)`);
+  if (Number.isFinite(size) && size > p.maxBytes(ext)) throw new AppError(400, `File is too large (max ${Math.floor(p.maxBytes(ext) / 1048576)} MB)`);
 
   const key = `${p.folder}/${crypto.randomUUID()}${ext}`;
   const { publicId, type, resourceType } = keyToAsset(key);
@@ -99,7 +106,7 @@ export const completeUpload = asyncHandler(async (req, res) => {
   const discard = () => cld().uploader.destroy(asset.publicId, { resource_type: asset.resourceType, type: asset.type, invalidate: true }).catch(() => {});
   const bytes = Number(info.bytes) || 0;
   if (bytes <= 0) { await discard(); throw new AppError(400, 'The uploaded file is empty'); }
-  if (bytes > p.maxBytes()) { await discard(); throw new AppError(400, 'File is too large'); }
+  if (bytes > p.maxBytes(ext)) { await discard(); throw new AppError(400, 'File is too large'); }
 
   const head = await readHead(key, asset);
   if (!matchesSignature(head, ext)) { await discard(); throw new AppError(400, 'The file contents do not match its type'); }
@@ -108,6 +115,10 @@ export const completeUpload = asyncHandler(async (req, res) => {
   if (purpose === 'image') {
     await audit(req, 'upload', 'image', key);
     return res.status(201).json({ url: storage.publicUrl(key), key });
+  }
+  if (purpose === 'media') {
+    await audit(req, 'upload', isVideoExt(ext) ? 'video' : 'image', key);
+    return res.status(201).json({ url: storage.publicUrl(key), key, type: isVideoExt(ext) ? 'video' : 'image' });
   }
   if (purpose === 'product-file') {
     await audit(req, 'upload', 'product_file', key, { fileName: name });

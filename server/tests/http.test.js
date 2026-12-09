@@ -30,7 +30,7 @@ test('webhook: validly signed non-charge events are acknowledged and ignored', a
 });
 
 test('admin API: no session means 401 on protected routes (including state-changing ones)', async () => {
-  for (const [method, path] of [['GET', '/admin/auth/me'], ['GET', '/admin/orders'], ['POST', '/admin/ebooks'], ['DELETE', '/admin/projects/abc'], ['POST', '/admin/orders/abc/resend']]) {
+  for (const [method, path] of [['GET', '/admin/auth/me'], ['GET', '/admin/orders'], ['POST', '/admin/ebooks'], ['DELETE', '/admin/projects/abc'], ['POST', '/admin/certificates'], ['POST', '/admin/uploads/signature'], ['POST', '/admin/orders/abc/resend']]) {
     const res = await fetch(ctx.base + path, { method });
     assert.equal(res.status, 401, `${method} ${path}`);
   }

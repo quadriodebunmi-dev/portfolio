@@ -15,6 +15,7 @@ import * as v from '../validators/index.js';
 import { Tool } from '../models/Tool.js';
 import { Project } from '../models/Project.js';
 import { Testimonial } from '../models/Testimonial.js';
+import { Certificate } from '../models/Certificate.js';
 import { DigitalProduct } from '../models/DigitalProduct.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -29,6 +30,7 @@ router.get('/tools', pub.listTools);
 router.get('/projects', pub.listProjects);
 router.get('/projects/:slug', pub.getProject);
 router.get('/testimonials', pub.listTestimonials);
+router.get('/certificates', pub.listCertificates);
 router.get('/ebooks', pub.listProducts('ebook'));
 router.get('/ebooks/:slug', pub.getProduct('ebook'));
 router.get('/source-codes', pub.listProducts('source_code'));
@@ -69,6 +71,7 @@ const mount = (path, c, schemas = {}) => {
 
 mount('/tools', crudController({ Model: Tool, resource: 'tool', createSchema: v.toolSchema, updateSchema: v.toolSchema.partial(), searchFields: ['name'] }));
 mount('/projects', crudController({ Model: Project, resource: 'project', createSchema: v.projectSchema, updateSchema: v.projectSchema.partial(), slugFrom: 'title', searchFields: ['title'] }));
+mount('/certificates', crudController({ Model: Certificate, resource: 'certificate', createSchema: v.certificateSchema, updateSchema: v.certificateSchema.partial(), searchFields: ['title', 'issuer'] }));
 mount('/testimonials', crudController({ Model: Testimonial, resource: 'testimonial', createSchema: v.testimonialSchema, updateSchema: v.testimonialSchema.partial(), searchFields: ['name', 'company'] }));
 for (const [path, type] of [['/ebooks', 'ebook'], ['/source-codes', 'source_code']]) {
   mount(

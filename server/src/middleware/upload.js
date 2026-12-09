@@ -16,6 +16,10 @@ export const RULES = {
   '.png': { mimes: ['image/png'], magic: [[0x89, 0x50, 0x4e, 0x47]], kind: 'image' },
   '.gif': { mimes: ['image/gif'], magic: [[0x47, 0x49, 0x46, 0x38]], kind: 'image' },
   '.webp': { mimes: ['image/webp'], magic: [[0x52, 0x49, 0x46, 0x46]], kind: 'image' }, // + WEBP at offset 8
+  // MP4/MOV carry the "ftyp" marker at byte 4; WebM starts with the EBML header.
+  '.mp4': { mimes: ['video/mp4'], magic: [[0x66, 0x74, 0x79, 0x70]], offset: 4, kind: 'video' },
+  '.mov': { mimes: ['video/quicktime'], magic: [[0x66, 0x74, 0x79, 0x70]], offset: 4, kind: 'video' },
+  '.webm': { mimes: ['video/webm'], magic: [[0x1a, 0x45, 0xdf, 0xa3]], kind: 'video' },
   '.pdf': { mimes: ['application/pdf'], magic: [[0x25, 0x50, 0x44, 0x46]], kind: 'document' },
   '.epub': { mimes: ['application/epub+zip', 'application/zip'], magic: [[0x50, 0x4b, 0x03, 0x04]], kind: 'document' },
   '.zip': { mimes: ['application/zip', 'application/x-zip-compressed', 'multipart/x-zip'], magic: [[0x50, 0x4b, 0x03, 0x04]], kind: 'document' },
@@ -40,7 +44,8 @@ export const documentUpload = mk(['document'], env.storage.maxFileBytes);
 export function matchesSignature(buf, ext) {
   const rule = RULES[ext];
   if (!rule) return false;
-  const ok = rule.magic.some((m) => m.every((b, i) => buf[i] === b));
+  const at = rule.offset || 0;
+  const ok = rule.magic.some((m) => m.every((b, i) => buf[at + i] === b));
   if (!ok) return false;
   if (ext === '.webp') return buf.subarray(8, 12).toString('ascii') === 'WEBP';
   return true;

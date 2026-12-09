@@ -40,6 +40,21 @@ export const projectSchema = z.object({
   sortOrder: z.number().int().optional(),
 });
 
+export const certificateSchema = z.object({
+  title: trimmed(200).min(1),
+  issuer: trimmed(160).optional(),
+  description: trimmed(2000).optional(),
+  image: optionalUrl,
+  credentialId: trimmed(120).optional(),
+  credentialUrl: optionalUrl,
+  issueDate: optionalDate,
+  expiryDate: optionalDate,
+  skills: tags.optional(),
+  isFeatured: z.boolean().optional(),
+  status: z.enum(['draft', 'published']).optional(),
+  sortOrder: z.number().int().optional(),
+});
+
 export const testimonialSchema = z.object({
   name: trimmed(100).min(1),
   role: trimmed(100).optional(),
@@ -90,6 +105,11 @@ export const profileSchema = z.object({
   stats: z.object({ projects: statNumber, clients: statNumber, reviews: statNumber }).optional(),
 });
 
+const gridCols = z.object({
+  mobile: z.coerce.number().int().min(1).max(2),
+  tablet: z.coerce.number().int().min(1).max(3),
+  desktop: z.coerce.number().int().min(1).max(4),
+});
 const textItem = z.object({ title: trimmed(120).min(1), description: trimmed(1000) });
 export const settingsSchema = z.object({
   site: z.object({
@@ -103,6 +123,9 @@ export const settingsSchema = z.object({
     footerLinks: z.array(z.object({ label: trimmed(40).min(1), url: trimmed(300).min(1) })).max(15),
     banner: z.object({ enabled: z.boolean(), text: trimmed(240), link: optionalUrl }),
   }),
+  layout: z
+    .object({ projects: gridCols, ebooks: gridCols, sourceCodes: gridCols, certificates: gridCols, testimonials: gridCols })
+    .optional(),
   support: z.object({
     enabled: z.boolean(),
     message: trimmed(3000),

@@ -35,6 +35,8 @@ export const env = {
       apiSecret: str(process.env.CLOUDINARY_API_SECRET),
     },
     maxImageBytes: num(process.env.MAX_IMAGE_MB, 5) * 1024 * 1024,
+    // Cloudinary's free plan accepts videos up to 100 MB per upload; raise this only if your plan allows it.
+    maxVideoBytes: num(process.env.MAX_VIDEO_MB, 100) * 1024 * 1024,
     maxFileBytes: num(process.env.MAX_FILE_MB, 200) * 1024 * 1024,
   },
   groq: {

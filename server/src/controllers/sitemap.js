@@ -3,7 +3,7 @@ import { Project } from '../models/Project.js';
 import { DigitalProduct } from '../models/DigitalProduct.js';
 import { env } from '../config/env.js';
 
-const STATIC = ['/', '/projects', '/testimonials', '/ebooks', '/support', '/hire-me', '/contact', '/source-codes'];
+const STATIC = ['/', '/projects', '/testimonials', '/certificates', '/ebooks', '/support', '/hire-me', '/contact', '/source-codes'];
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 export const sitemap = asyncHandler(async (_req, res) => {

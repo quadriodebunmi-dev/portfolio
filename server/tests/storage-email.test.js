@@ -8,6 +8,12 @@ test('cloudinary: public images drop the extension from the public ID and keep i
   assert.deepEqual(keyToAsset('public/images/abc.JPG'), { publicId: 'public/images/abc', resourceType: 'image', format: 'jpg', type: 'upload' });
 });
 
+test('cloudinary: public videos are stored as "video" resources with the extension kept as format', () => {
+  assert.deepEqual(keyToAsset('public/media/abc.MP4'), { publicId: 'public/media/abc', resourceType: 'video', format: 'mp4', type: 'upload' });
+  assert.equal(keyToAsset('public/media/abc.webm').resourceType, 'video');
+  assert.equal(keyToAsset('public/media/abc.mov').resourceType, 'video');
+});
+
 test('cloudinary: private documents are raw, authenticated and keep their full key', () => {
   assert.deepEqual(keyToAsset('private/products/book.epub'), { publicId: 'private/products/book.epub', resourceType: 'raw', format: undefined, type: 'authenticated' });
 });
