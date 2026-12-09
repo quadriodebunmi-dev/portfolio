@@ -128,10 +128,10 @@ export default function FormFields({ fields, form, setField, setMany, errors = {
         control = <LinesInput {...common} rows={f.rows || 5} value={value} onChange={(v) => setField(f.name, v)} />;
         break;
       case 'image':
-        control = <ImageUploader value={value} onChange={(v) => setField(f.name, v)} label={f.label} />;
+        control = <ImageUploader value={value} onChange={(v) => setField(f.name, v)} label={f.label} video={Boolean(f.video)} />;
         break;
       case 'images':
-        control = <GalleryUploader value={value} onChange={(v) => setField(f.name, v)} label={f.label} />;
+        control = <GalleryUploader value={value} onChange={(v) => setField(f.name, v)} label={f.label} video={Boolean(f.video)} />;
         break;
       case 'repeater':
         control = <Repeater field={f} value={value} onChange={(v) => setField(f.name, v)} />;

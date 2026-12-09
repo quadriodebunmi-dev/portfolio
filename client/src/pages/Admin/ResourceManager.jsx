@@ -3,13 +3,14 @@ import { api } from '../../services/api.js';
 import { setIn, formatNaira } from '../../utils/format.js';
 import FormFields from '../../components/admin/FormFields.jsx';
 import ConfirmDialog from '../../components/admin/ConfirmDialog.jsx';
+import Media from '../../components/Media.jsx';
 import { LoadingState, ErrorState, EmptyState } from '../../components/States.jsx';
 
 const statusBadge = (s) => (s === 'published' || s === 'approved' ? 'badge-ok' : s === 'archived' ? 'badge-bad' : 'badge-warn');
 
 function Cell({ col, item }) {
   const v = item[col.key];
-  if (col.type === 'image') return v ? <img src={v} alt="" className="h-10 w-10 rounded-sm border border-line bg-surface object-contain" /> : <span className="text-muted">-</span>;
+  if (col.type === 'image') return v ? <Media src={v} thumb alt="" className="h-10 w-10 rounded-sm border border-line bg-surface object-contain" /> : <span className="text-muted">-</span>;
   if (col.type === 'bool') return v ? 'Yes' : 'No';
   if (col.type === 'status') return <span className={`badge ${statusBadge(v)}`}>{v}</span>;
   if (col.type === 'price') return formatNaira(v);

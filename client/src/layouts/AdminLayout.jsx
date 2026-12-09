@@ -10,6 +10,7 @@ const NAV = [
   ['Profile', '/admin/profile'],
   ['Tools', '/admin/tools'],
   ['Projects', '/admin/projects'],
+  ['Certificates', '/admin/certificates'],
   ['Testimonials', '/admin/testimonials'],
   ['E-books', '/admin/ebooks'],
   ['Source codes', '/admin/source-codes'],
@@ -19,6 +20,7 @@ const NAV = [
   ['Support settings', '/admin/settings/support'],
   ['Hire me page', '/admin/settings/hire-me'],
   ['Contact page', '/admin/settings/contact'],
+  ['Card layout', '/admin/settings/layout'],
   ['Site settings', '/admin/settings/site'],
   ['Activity log', '/admin/audit'],
 ];

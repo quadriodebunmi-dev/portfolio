@@ -22,6 +22,7 @@ export default function Overview() {
       <h2 className="mb-6 text-3xl">Overview</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Projects" value={t.projects} to="/admin/projects" />
+        <Stat label="Certificates" value={t.certificates} to="/admin/certificates" />
         <Stat label="Published e-books" value={t.publishedEbooks} to="/admin/ebooks" />
         <Stat label="Published source codes" value={t.publishedSourceCodes} to="/admin/source-codes" />
         <Stat label="Unread messages" value={t.unreadMessages} to="/admin/messages" />

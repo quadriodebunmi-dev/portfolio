@@ -1,11 +1,12 @@
 import { useFetch } from '../hooks/useFetch.js';
+import Media from './Media.jsx';
 
 const MIN_ITEMS_PER_GROUP = 14;
 
 function ToolItem({ tool }) {
   const inner = (
     <>
-      {tool.logo && <img src={tool.logo} alt="" width="32" height="32" loading="lazy" className="h-8 w-8 object-contain" />}
+      {tool.logo && <Media src={tool.logo} alt="" width="32" height="32" className="h-8 w-8 object-contain" />}
       <span className="text-[0.95rem] font-medium text-ink">{tool.name}</span>
     </>
   );
@@ -37,7 +38,7 @@ export default function ToolsMarquee() {
           </ul>
           <ul className="marquee-group" aria-hidden="true">
             {group.map((t, i) => (
-              <li key={`b-${t._id}-${i}`}><span className="flex items-center gap-3 whitespace-nowrap">{t.logo && <img src={t.logo} alt="" width="32" height="32" loading="lazy" className="h-8 w-8 object-contain" />}<span className="text-[0.95rem] font-medium">{t.name}</span></span></li>
+              <li key={`b-${t._id}-${i}`}><span className="flex items-center gap-3 whitespace-nowrap">{t.logo && <Media src={t.logo} alt="" width="32" height="32" className="h-8 w-8 object-contain" />}<span className="text-[0.95rem] font-medium">{t.name}</span></span></li>
             ))}
           </ul>
         </div>

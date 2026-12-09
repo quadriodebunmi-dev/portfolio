@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useSite } from '../context/SiteContext.jsx';
+import { posterUrl } from '../utils/media.js';
 
 function setMeta(attr, key, content) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`);
@@ -28,8 +29,10 @@ export function useSeo({ title, description, image, noindex = false } = {}) {
     setMeta('property', 'og:description', desc);
     setMeta('property', 'og:type', 'website');
     setMeta('property', 'og:url', url);
-    setMeta('property', 'og:image', image || settings?.site?.ogImage || '');
-    setMeta('name', 'twitter:card', image || settings?.site?.ogImage ? 'summary_large_image' : 'summary');
+    // Social previews need a still image, so a video is represented by one of its frames.
+    const shareImage = posterUrl(image) || settings?.site?.ogImage || '';
+    setMeta('property', 'og:image', shareImage);
+    setMeta('name', 'twitter:card', shareImage ? 'summary_large_image' : 'summary');
     let link = document.head.querySelector('link[rel="canonical"]');
     if (!link) {
       link = document.createElement('link');

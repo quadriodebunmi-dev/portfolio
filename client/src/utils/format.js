@@ -18,6 +18,7 @@ export const setIn = (obj, path, value) => {
 export const DEFAULT_NAV = [
   { label: 'Home', path: '/' },
   { label: 'Projects', path: '/projects' },
+  { label: 'Certificates', path: '/certificates' },
   { label: 'Testimonials', path: '/testimonials' },
   { label: 'E-books', path: '/ebooks' },
   { label: 'Source codes', path: '/source-codes' },

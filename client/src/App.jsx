@@ -5,6 +5,7 @@ import Home from './pages/Home.jsx';
 import Projects from './pages/Projects.jsx';
 import ProjectDetail from './pages/ProjectDetail.jsx';
 import Testimonials from './pages/Testimonials.jsx';
+import Certificates from './pages/Certificates.jsx';
 import Products from './pages/Products.jsx';
 import ProductDetail from './pages/ProductDetail.jsx';
 import Support from './pages/Support.jsx';
@@ -25,6 +26,7 @@ export default function App() {
           <Route index element={<Home />} />
           <Route path="projects" element={<Projects />} />
           <Route path="projects/:slug" element={<ProjectDetail />} />
+          <Route path="certificates" element={<Certificates />} />
           <Route path="testimonials" element={<Testimonials />} />
           <Route path="ebooks" element={<Products kind="ebooks" />} />
           <Route path="ebooks/:slug" element={<ProductDetail kind="ebooks" />} />

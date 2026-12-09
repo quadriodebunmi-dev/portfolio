@@ -62,7 +62,7 @@ export const profileFields = [
   { name: 'title', label: 'Professional title' },
   { name: 'shortBio', label: 'Short bio', type: 'textarea', rows: 3, help: 'Shown in the home page hero.' },
   { name: 'bio', label: 'Full bio', type: 'textarea', rows: 8 },
-  { name: 'profileImage', label: 'Profile image', type: 'image' },
+  { name: 'profileImage', label: 'Profile image or video', type: 'image', video: true },
   { name: 'contactEmail', label: 'Public contact email', type: 'email' },
   { name: 'stats.projects', label: 'Projects number (home page)', type: 'number', help: 'Leave blank to count published projects automatically.' },
   { name: 'stats.clients', label: 'Happy clients number (home page)', type: 'number', help: 'Leave blank to count approved testimonial authors automatically.' },
@@ -70,7 +70,25 @@ export const profileFields = [
   { name: 'socialLinks', label: 'Social links', type: 'repeater', addLabel: 'Add link', fields: [{ name: 'label', label: 'Label (e.g. GitHub)' }, { name: 'url', label: 'URL', placeholder: 'https://' }] },
 ];
 
+const colOptions = (max) => Array.from({ length: max }, (_, i) => ({ value: i + 1, label: `${i + 1} column${i ? 's' : ''}` }));
+// Three selects (phone / tablet / desktop) for one card grid.
+const gridFields = (key, label, help) => [
+  { name: `layout.${key}.mobile`, label: `${label}: phones`, type: 'select', options: colOptions(2), help },
+  { name: `layout.${key}.tablet`, label: `${label}: tablets`, type: 'select', options: colOptions(3) },
+  { name: `layout.${key}.desktop`, label: `${label}: desktops`, type: 'select', options: colOptions(4) },
+];
+
 export const settingsSections = {
+  layout: {
+    title: 'Card layout',
+    fields: [
+      ...gridFields('projects', 'Projects', 'How many cards sit side by side. Phones are under 768px wide, tablets 768px and up, desktops 1024px and up. Applies to the Projects page and the home page.'),
+      ...gridFields('ebooks', 'E-books'),
+      ...gridFields('sourceCodes', 'Source codes'),
+      ...gridFields('certificates', 'Certificates'),
+      ...gridFields('testimonials', 'Testimonials'),
+    ],
+  },
   support: {
     title: 'Support settings',
     fields: [

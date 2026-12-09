@@ -6,6 +6,7 @@ import { useFetch } from '../hooks/useFetch.js';
 import { useSeo } from '../hooks/useSeo.js';
 import { formatBytes } from '../utils/format.js';
 import NotFound from './NotFound.jsx';
+import Media from '../components/Media.jsx';
 
 export default function ProductDetail({ kind }) {
   const { slug } = useParams();
@@ -22,7 +23,7 @@ export default function ProductDetail({ kind }) {
         <Link to={`/${kind}`} className="text-sm font-medium">Back to {isCode ? 'source codes' : 'e-books'}</Link>
         <h1 className="mt-4" style={{ fontSize: 'clamp(2.25rem, 5vw, 3.5rem)' }}>{p.title}</h1>
         <p className="mt-3"><PriceDisplay product={p} large /></p>
-        {p.coverImage && <img src={p.coverImage} alt={`Cover of ${p.title}`} className="mt-8 w-full rounded-md border border-line" />}
+        {p.coverImage && <Media src={p.coverImage} alt={`Cover of ${p.title}`} controls className="mt-8 w-full rounded-md border border-line" />}
         {p.description && <div className="rich prose-measure mt-8">{p.description}</div>}
 
         {p.features?.length > 0 && (

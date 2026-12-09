@@ -24,7 +24,7 @@ export default function ProjectDetail() {
         {p.completedAt && <div><dt className="text-muted">Completed</dt><dd>{formatDate(p.completedAt, { year: 'numeric', month: 'long' })}</dd></div>}
       </dl>
       {galleryImages(p).length > 0 && (
-        <ImageSlider images={galleryImages(p)} alt={p.title} ratio="aspect-[16/9]" fit="object-contain" thumbs autoPlay className="mt-10 overflow-hidden rounded-md" />
+        <ImageSlider images={galleryImages(p)} alt={p.title} ratio="aspect-[16/9]" fit="object-contain" thumbs autoPlay controls className="mt-10 overflow-hidden rounded-md" />
       )}
       {p.details && <div className="rich prose-measure mt-10 text-lg">{p.details}</div>}
       {p.technologies?.length > 0 && (

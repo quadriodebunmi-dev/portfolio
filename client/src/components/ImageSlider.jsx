@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Media from './Media.jsx';
+import { isVideoUrl, posterUrl } from '../utils/media.js';
 
-/** Cover image first, then the gallery, without duplicates or blanks. */
+/** Cover first, then the gallery (images and/or videos), without duplicates or blanks. */
 export function galleryImages(item) {
   return [...new Set([item?.coverImage, ...(item?.images || [])].filter(Boolean))];
 }
@@ -12,8 +14,10 @@ const Chevron = ({ dir }) => (
 );
 
 /**
- * Image slideshow. One image renders as a plain image; several get arrows, dots, swipe,
+ * Image/video slideshow. One item renders on its own; several get arrows, dots, swipe,
  * arrow-key support and optional autoplay (paused on hover/focus and for reduced motion).
+ * Videos play muted on loop while their slide is showing; with `controls` (detail pages) they get a
+ * full player and the slideshow does not move on by itself while a video is showing.
  */
 export default function ImageSlider({
   images = [],
@@ -23,6 +27,7 @@ export default function ImageSlider({
   autoPlay = false,
   interval = 5000,
   thumbs = false,
+  controls = false,
   fallback = null,
   className = '',
 }) {
@@ -32,6 +37,8 @@ export default function ImageSlider({
   const [paused, setPaused] = useState(false);
   const touchX = useRef(null);
 
+  const holdOnVideo = controls && isVideoUrl(list[index]);
+
   const go = useCallback((step) => setIndex((i) => (n ? (i + step + n) % n : 0)), [n]);
 
   useEffect(() => {
@@ -40,17 +47,18 @@ export default function ImageSlider({
 
   useEffect(() => {
     if (!autoPlay || n < 2 || paused) return undefined;
+    if (holdOnVideo) return undefined; // let the visitor watch the video
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
     const t = setInterval(() => go(1), interval);
     return () => clearInterval(t);
-  }, [autoPlay, n, paused, interval, go]);
+  }, [autoPlay, n, paused, interval, go, holdOnVideo]);
 
   if (n === 0) return fallback;
 
   if (n === 1) {
     return (
       <div className={`${ratio} w-full overflow-hidden bg-surface ${className}`}>
-        <img src={list[0]} alt={alt} loading="lazy" className={`h-full w-full ${fit}`} />
+        <Media src={list[0]} alt={alt} controls={controls} className={`h-full w-full ${fit}`} />
       </div>
     );
   }
@@ -77,7 +85,7 @@ export default function ImageSlider({
         className={`group relative ${ratio} w-full overflow-hidden bg-surface`}
         role="region"
         aria-roledescription="carousel"
-        aria-label={alt ? `${alt} images` : 'Image slideshow'}
+        aria-label={alt ? `${alt} gallery` : 'Slideshow'}
         tabIndex={0}
         onKeyDown={onKeyDown}
         onMouseEnter={() => setPaused(true)}
@@ -91,31 +99,31 @@ export default function ImageSlider({
         <div className="flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none" style={{ transform: `translateX(-${index * 100}%)` }}>
           {list.map((src, i) => (
             <div key={src} className="h-full w-full shrink-0" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${n}`} aria-hidden={i !== index}>
-              <img src={src} alt={i === index ? alt : ''} loading={i === 0 ? 'eager' : 'lazy'} draggable="false" className={`h-full w-full ${fit}`} />
+              <Media src={src} alt={i === index ? alt : ''} loading={i === 0 ? 'eager' : 'lazy'} draggable="false" controls={controls} active={i === index} className={`h-full w-full ${fit}`} />
             </div>
           ))}
         </div>
 
-        <button type="button" className={`${arrow} left-2`} onClick={() => go(-1)} aria-label="Previous image"><Chevron dir="left" /></button>
-        <button type="button" className={`${arrow} right-2`} onClick={() => go(1)} aria-label="Next image"><Chevron dir="right" /></button>
+        <button type="button" className={`${arrow} left-2`} onClick={() => go(-1)} aria-label="Previous"><Chevron dir="left" /></button>
+        <button type="button" className={`${arrow} right-2`} onClick={() => go(1)} aria-label="Next"><Chevron dir="right" /></button>
 
         <div className="absolute inset-x-0 bottom-1 z-10 flex justify-center">
           {list.map((_, i) => (
-            <button key={i} type="button" className="p-1.5" onClick={() => setIndex(i)} aria-label={`Show image ${i + 1}`} aria-current={i === index}>
+            <button key={i} type="button" className="p-1.5" onClick={() => setIndex(i)} aria-label={`Show item ${i + 1}`} aria-current={i === index}>
               <span className={`block h-1.5 w-1.5 rounded-full shadow-[0_0_0_1px_rgba(0,0,0,0.3)] transition-colors ${i === index ? 'bg-white' : 'bg-white/50'}`} />
             </button>
           ))}
         </div>
-        <p className="sr-only" aria-live={autoPlay ? 'off' : 'polite'}>Image {index + 1} of {n}</p>
+        <p className="sr-only" aria-live={autoPlay ? 'off' : 'polite'}>Item {index + 1} of {n}</p>
       </div>
 
       {thumbs && (
-        <ul className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Image thumbnails">
+        <ul className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Thumbnails">
           {list.map((src, i) => (
             <li key={src} className="shrink-0">
-              <button type="button" onClick={() => setIndex(i)} aria-label={`Show image ${i + 1}`} aria-current={i === index}
+              <button type="button" onClick={() => setIndex(i)} aria-label={`Show item ${i + 1}`} aria-current={i === index}
                 className={`block h-14 w-20 overflow-hidden rounded-sm border-2 ${i === index ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'}`}>
-                <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                {isVideoUrl(src) && !posterUrl(src) ? <Media src={src} thumb alt="" className="h-full w-full object-cover" /> : <img src={posterUrl(src)} alt="" loading="lazy" className="h-full w-full object-cover" />}
               </button>
             </li>
           ))}

@@ -61,6 +61,7 @@ async function request(path, { method = 'GET', body, form } = {}) {
 
 const PURPOSE_BY_ENDPOINT = {
   '/admin/uploads/image': 'image',
+  '/admin/uploads/media': 'media', // image or video
   '/admin/uploads/product-file': 'product-file',
   '/admin/uploads/resume': 'resume',
 };
